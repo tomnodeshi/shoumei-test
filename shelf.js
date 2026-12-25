@@ -108,18 +108,18 @@ function moveHits(){strip.querySelectorAll(".hit[data-i]").forEach(e=>{const b=b
 function build(){
  const w=wall.clientWidth,h=wall.clientHeight;if(!w||!h)return;
  const was=D&&panX/(D.W*k);
- if(!D){D=SHELF[kind];ladPos=0;const ch=changed()&&!made[kind];if(made[kind])arrange();draw_();if(ch)redraw()}
+ const many=w<h?2:7;if(!D||many!==COP){COP=many;D=SHELF[kind];ladPos=0;const ch=changed()&&!made[kind];if(made[kind])arrange();draw_();if(ch)redraw()}
  k=Math.max(Math.min(w/D.W,h/660),h/D.H*(w<h?1:.001));lock=w<=D.W*k+1;
  wall.style.setProperty("--u",k+"px");
  panX=was!=null&&was!==false&&!first?was*D.W*k:home();first=false;move();
 }
 let first=true;
 const home=()=>(D.bays[2]+D.bays[3])/2*k-wall.clientWidth/2;
-let panY=0,lock=false;
+let panY=0,lock=false,COP=0;
 const topY=()=>(wall.clientHeight-D.H*k)/2+panY;
 function move(){if(lock)panX=home();const m=Math.max(0,(D.H*k-wall.clientHeight)/2);panY=Math.max(-m,Math.min(m,panY));strip.style.transform=`translate3d(${-mod(panX,D.W*k)}px,${topY()}px,0)`}
 function draw_(){
- const copies=[0,1].map(i=>{
+ const copies=Array.from({length:COP},(_,i)=>i).map(i=>{
   const c=el("div","","copy");c.style.cssText=`left:${U(i*D.W)};width:${U(D.W)};height:${U(D.H)}`;
   for(const on of[false,true]){const im=el("img","",on?"on":"off");im.alt="";im.draggable=false;im.decoding="async";im.src=src(on);c.append(im)}
   const p=el("div","","pad");p.style.clipPath=`polygon(${D.pad.map(([x,y])=>U(x)+" "+U(y)).join(",")})`;
