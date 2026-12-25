@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>照明事例帳（試し版）</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--serif:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP","Noto Serif CJK JP",serif}
+:root{--ink:#2b1c10;--sub:#6b5238}html,body{height:100%;overflow:hidden}body{margin:0;background:#0d0907;color:#f0e7da;font:15px/1.7 system-ui,"Hiragino Sans","Yu Gothic",sans-serif}
+h1{font:600 23px/1.4 var(--serif);margin:6px 0;color:#e8c684}
+h2{font-size:17px;margin:20px 0 8px}
+a{color:#9cc7ff}
+.row{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0;align-items:center}
+.row b{min-width:5.5em;font-size:13px;color:#b9b0a3}
+button,.btn{min-height:44px;background:#30231a;color:#eee8df;border:1px solid #5d4736;border-radius:20px;padding:6px 14px;font:inherit;cursor:pointer}
+button[aria-pressed=true]{background:#e8c684;color:#17151a;border-color:#e8c684}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
+.card{background:#261b14;border-radius:12px;overflow:hidden}
+.card>div:last-child{padding:10px 14px}
+.shot{all:unset;display:block;width:100%;position:relative;cursor:zoom-in}
+.shot img{width:100%;display:block}
+.shot span{position:absolute;right:8px;bottom:8px;font-size:13px;background:#000b;padding:2px 10px;border-radius:8px}
+:focus-visible,.shot:focus-visible{outline:3px solid #ffd98a;outline-offset:2px}
+.chips{display:flex;gap:6px;overflow-x:auto;margin:0 -16px;padding:2px 16px 8px;scrollbar-width:none}
+.chips button,.chips b{flex:none}.chips b{align-self:center;font-size:13px;color:#cbbda9}
+#morefilter{margin:0 0 4px;font-size:15px}#morefilter summary{cursor:pointer;padding:8px 0}
+.scene{height:150px;position:relative}
+.scene span{position:absolute;left:8px;bottom:6px;font-size:11px;background:#000a;padding:1px 8px;border-radius:8px}
+.tag{display:inline-block;font-size:13px;border:1px solid #5d4736;border-radius:8px;padding:0 8px;margin:0 4px 4px 0}
+details{font-size:14px}.pick summary{cursor:pointer;padding:10px 0;font-size:16px;font-weight:600;color:#e8c684}.pick a{display:inline-block;padding:8px 10px 8px 0}
+input,select,textarea{background:#30231a;color:#eee8df;border:1px solid #5d4736;border-radius:8px;padding:8px;font:inherit;font-size:16px;width:100%;min-height:44px}
+label{display:block;margin:8px 0;font-size:13px}
+#zoom{width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#000;color:#fff}
+#zoom[open]{display:flex;flex-direction:column}
+#zoom::backdrop{background:#000}
+#track{flex:1;min-height:0;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+#track img{flex:0 0 100%;width:100%;min-width:0;height:100%;object-fit:contain;scroll-snap-align:center;scroll-snap-stop:always}
+#bar{padding:10px 14px 16px;display:grid;gap:8px;background:#18110d}
+#cap{margin:0;font-size:14px;line-height:1.5;text-align:center}
+#bar div{display:flex;gap:8px;justify-content:center}
+#bar button:disabled{opacity:.35}
+#pick{background:#e8c684;color:#18110d;border-color:#e8c684;font-weight:600}
+[hidden]{display:none!important}
+
+#wall{position:relative;height:100vh;height:100dvh;min-height:420px;overflow:hidden;background:#0d0907;cursor:grab;touch-action:pinch-zoom;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+#wall:active{cursor:grabbing}
+#strip{position:absolute;left:0;will-change:transform}
+.copy,.lad{position:absolute;top:0}.lad{transition:transform 1.5s cubic-bezier(.45,.05,.25,1);pointer-events:none}
+.copy>img,.lad>img{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+img.on,.pad{opacity:0;transition:opacity .55s}.lit img.on,.lit .pad{opacity:1}
+.pad{position:absolute;inset:0;pointer-events:none}.screen,.scr2{position:absolute;overflow:hidden}.scr2{background:#111}.sl .cv{object-fit:cover}
+.screen:not(:empty){background:#111}
+.sl{position:absolute;inset:0;overflow:hidden}.sl img{position:absolute;inset:0;width:100%;height:100%}.sl .bg{object-fit:cover;filter:blur(14px) brightness(.7);transform:scale(1.15)}.sl .fg{object-fit:contain}
+.fr,.cl,.gap{position:absolute;pointer-events:none}.gap{filter:brightness(.8)}.crop{position:absolute;background-size:100% 100%}
+.toy{position:absolute;pointer-events:none;filter:brightness(.26) saturate(.7);transition:filter .55s}.lit .toy{filter:none}
+.t-doll,.t-ballL,.t-ballR,.t-arm,.t-bird{will-change:transform}
+.toy.own{filter:none}.t-bulb{background-repeat:no-repeat;opacity:0;-webkit-mask-image:radial-gradient(closest-side,#000 55%,#0000);mask-image:radial-gradient(closest-side,#000 55%,#0000)}
+.t-glow{border-radius:50%;background:radial-gradient(closest-side,#ffd9a0cc,#ff9a3a55 35%,#0000);mix-blend-mode:screen;opacity:0}
+.t-win{opacity:0;transition:opacity .5s;background:linear-gradient(#ffe9b0,#ffb84e);box-shadow:0 0 14px 3px #ffb34a88}.lit .t-win.on{opacity:.92}.t-gond,.t-fish{filter:brightness(.26) saturate(.7) hue-rotate(var(--hue,0deg))}.lit .t-gond,.lit .t-fish{filter:hue-rotate(var(--hue,0deg))}.t-wheel,.t-gond,.t-paw,.t-fish,.t-blade,.t-gearA,.t-gearB,.t-gearC{will-change:transform}
+.carry{position:absolute;left:0;top:0;z-index:6;pointer-events:none;filter:drop-shadow(0 14px 14px #000b)}.carry>.cl{transition:transform .16s}
+.mark{position:absolute;pointer-events:none;border-radius:3px;box-sizing:border-box}.mark.bar{background:#ffd27a;box-shadow:0 0 12px 3px #ffb34acc}.mark.sw{border:2px solid #ffd27a;box-shadow:0 0 12px 2px #ffb34a99}
+.face i{position:absolute;left:50%;bottom:50%;transform-origin:50% 100%;background:#22150c;border-radius:9px}.face .hh{width:7%;height:26%;margin-left:-3.500%}.face .mm{width:5%;height:39%;margin-left:-2.500%}.face .ss{width:2%;height:41%;margin-left:-1%;background:#8c1f1a}
+.ttl{position:absolute;left:50%;transform:translate(-50%,-50%) scale(.25);writing-mode:vertical-rl;text-orientation:upright;white-space:nowrap;font-family:var(--serif);font-weight:700;letter-spacing:.09em;line-height:1;color:#d9ad5c;opacity:.34;transition:opacity .55s}
+.lit .ttl,.stage .ttl{opacity:.72}.ttl.dark{color:#33200f}.ttl.own{color:#ffe0a0;opacity:.6}.lit .ttl.own,.stage .ttl.own{opacity:1}.ttl.dark.own{color:#1c0f05}
+.hits{position:absolute;inset:0;pointer-events:none}.hit{all:unset;position:absolute;pointer-events:none}.hit:focus-visible{outline:3px solid #ffd98a;outline-offset:2px}
+#tools{position:absolute;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));display:flex;gap:8px;z-index:3}
+#tools button{background:#1a110cd9;border-color:#a77c3a;color:#f3dca8;font-size:14px;padding:6px 14px}
+#toast{position:absolute;left:50%;bottom:76px;transform:translate(-50%,12px);max-width:min(88vw,460px);width:max-content;background:#1a110cf2;border:1px solid #a77c3a;border-radius:12px;padding:10px 16px;font-size:15px;opacity:0;transition:.25s;pointer-events:none;z-index:4}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+.stage{position:fixed;inset:0;z-index:20;perspective:2000px;overflow:hidden}
+.bk3{position:absolute;width:0;height:0}.bk3,.bx3,.sh3,.st3{transform-style:preserve-3d;-webkit-transform-style:preserve-3d}
+.spine3{position:absolute;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.sh3{position:absolute;left:0;top:0}.st3{position:absolute;top:0;transform-origin:0 50%}
+.f3{position:absolute;left:0;top:0;height:100%;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden}.b3{transform:rotateY(180deg)}
+.f3>i{position:absolute;inset:0;opacity:0;background:linear-gradient(90deg,rgba(26,13,4,.92),rgba(26,13,4,0))}.f3>i+i{background:linear-gradient(270deg,rgba(26,13,4,.92),rgba(26,13,4,0))}
+.glb{position:fixed;left:0;top:0;z-index:20;display:none}
+#reader.fly{background:none}#reader.fly #nav,#reader.fly #lp{visibility:hidden}#reader.fly #rp{opacity:0;will-change:opacity}#reader.fly.show #rp{opacity:1}#reader.fly #spread::before{opacity:0;border-radius:0 9px 9px 0;left:calc(100% - var(--w))}#reader.fly.show #spread::before{opacity:1}
+.dim3{position:absolute;inset:0;background:#080503;opacity:0}.shd3{position:absolute;opacity:0;border-radius:4px;box-shadow:0 18px 46px 10px #000c}
+.cov3,.end3,.board3{position:absolute;top:0;background-color:color-mix(in srgb,var(--c) 62%,#000);background-image:linear-gradient(90deg,#0009,#fff2 4%,#0002 8%,#0000 60%,#0005),url(leather.jpg);background-blend-mode:normal,soft-light;background-size:auto,110px;border-radius:3px 9px 9px 3px;overflow:hidden}
+.cov3 b{position:absolute;inset:4.500% 6% 4.500% 8%;border:2px solid #c9963f;border-radius:3px;opacity:.85}.cov3 b::before,.cov3 b::after{content:"";position:absolute;border:1px solid #c9963f}.cov3 b::before{inset:5px}.cov3 b::after{left:50%;top:50%;width:26%;aspect-ratio:1;transform:translate(-50%,-50%) rotate(45deg);box-shadow:inset 0 0 0 5px transparent,inset 0 0 0 6px #c9963f}
+.end3{background-image:linear-gradient(270deg,#0008,#0000 10%),url(leather.jpg);border-radius:9px 3px 3px 9px;box-shadow:inset 0 0 0 9px color-mix(in srgb,var(--c) 60%,#000),inset 0 0 0 10px #a77c3a}
+.turn3{position:absolute;perspective:2000px;z-index:3}.keep{position:absolute;z-index:2}
+/* 開いた本 */
+#reader{position:fixed;inset:0;z-index:10;background:rgba(8,5,3,.74);color:#2b1c10}
+#nav{position:absolute;top:calc(8px + env(safe-area-inset-top,0px));left:12px;right:12px;display:flex;justify-content:center;gap:8px;z-index:5}
+#nav button{background:#1a110ce6;border-color:#a77c3a;color:#f3dca8}
+#spread{position:absolute;top:calc(60px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);height:calc(100vh - 76px);height:calc(100dvh - 76px - env(safe-area-inset-top,0px));width:calc(100vw - 24px);--w:calc(100vw - 24px)}
+#spread::before{content:"";position:absolute;inset:-5px;left:0;background:color-mix(in srgb,var(--c) 70%,#000) url(leather.jpg);background-blend-mode:soft-light;border-radius:3px 9px 9px 3px;box-shadow:0 20px 50px #000a}
+.leaf{position:absolute;top:0;height:100%;width:var(--w);overflow:hidden;color:var(--ink);background:#f3e9d2;background-image:linear-gradient(90deg,#8a6c4299,#cdb58955 3%,#0000 9%),radial-gradient(ellipse at 60% 40%,#fbf4e2,#0000 75%);border-radius:1px 5px 5px 1px;box-shadow:inset -3px 0 4px -3px #8a6c42}
+.leaf.L,#lp,.i-lp{background-image:linear-gradient(270deg,#8a6c4299,#cdb58955 3%,#0000 9%),radial-gradient(ellipse at 40% 40%,#fbf4e2,#0000 75%);border-radius:5px 1px 1px 5px;box-shadow:inset 3px 0 4px -3px #8a6c42}
+#rp{left:0}#lp{display:none}#rp{box-shadow:inset -3px 0 4px -3px #8a6c42,1px 1px 0 #e6d7b3,2px 2px 0 #a98f63,3px 3px 0 #ece0c2,4px 4px 0 #8f7750}#lp{box-shadow:inset 3px 0 4px -3px #8a6c42,-1px 1px 0 #e6d7b3,-2px 2px 0 #a98f63,-3px 3px 0 #ece0c2,-4px 4px 0 #8f7750!important}
+.in{height:100%;overflow:auto;overscroll-behavior:contain;padding:20px 18px 40px 24px;outline:none;scrollbar-color:#b79f74 transparent;scrollbar-width:thin}
+@media(min-width:900px) and (min-height:480px){
+#spread{--w:min(calc((100vw - 80px)/2),calc((100vh - 76px)*.92));width:calc(var(--w)*2)}#spread::before{inset:-10px;border-radius:9px}
+#rp{left:var(--w)}#lp{display:block;left:0}.in{padding:34px 34px 50px 42px}#lp .in,.i-lp .in{padding:34px 42px 40px 34px}
+#rp #title,.i-rp .i-title{display:none}}
+.leaf h1{color:#5a2415;font-size:27px;margin:0 0 14px;border-bottom:3px double #b08d55;padding-bottom:8px;overflow-wrap:anywhere}
+.leaf h2{font:600 19px/1.4 var(--serif);color:#5a2415}
+.leaf a{color:#1d4f80}
+.leaf button,.leaf .btn{background:#ead9b5;color:#3a2413;border-color:#a98a58}
+.leaf button[aria-pressed=true]{background:#5a2415;color:#fbeccb;border-color:#5a2415}
+.leaf input,.leaf select,.leaf textarea{background:#fffaf0;color:#2b1c10;border-color:#b79f74;color-scheme:light}
+.leaf .card{background:#fffaf0;border:1px solid #d3bd92;border-radius:4px;padding:8px;box-shadow:0 2px 5px #6b4a2030}
+.leaf .card>div:last-child{padding:10px 6px 4px}.leaf .grid{grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+.leaf .tag{border-color:#c3a878;background:#f6ebd0}.leaf .chips b{color:var(--sub)}.leaf .row b{color:var(--sub)}
+.leaf .pick summary{color:#8a2f17}.leaf .shot{width:100%}.leaf .shot span{color:#fff}.scene span{color:#fff;font-size:13px}
+#lp .chips,.i-lp .chips{flex-wrap:wrap;overflow:visible;margin:0 0 10px;padding:0}#lp .chips b,.i-lp .chips b{width:100%}
+#rmark,.i-rmark{text-align:center;color:#b08d55;padding:26px 0 6px}#rmark svg,.i-rmark svg{width:104px;height:104px}@media(min-width:900px) and (min-height:480px){#rmark,.i-rmark{display:none}}.nmemo p{margin:0;min-height:.8em}.nmemo h2{margin:20px 0 4px}.nmemo h2:first-child{margin-top:0}
+#lorn,.i-lorn{display:grid;place-items:center;height:62%;color:#b08d55}#lorn svg,.i-lorn svg{width:min(46%,190px)}
+#note,#padView,#sceneView{font-size:16px}.nmemo{white-space:pre-wrap;font-size:17px;line-height:1.9;overflow-wrap:anywhere;margin:0 0 12px}
+#noteRead a{overflow-wrap:anywhere}.ngrid,.thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:12px 0}
+.ngrid img,.thumb img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;display:block}.thumb button{margin-top:6px;width:100%}
+.toc h2{margin:26px 0 6px}.toc h2:first-child{margin-top:4px}
+#title{overflow-wrap:anywhere}
+.toc>button{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:10px;width:100%;min-height:52px;padding:8px 4px;border-bottom:1px solid #cdb68a;font-family:var(--serif)}
+.leaf .toc>button{background:none;color:var(--ink);border-color:#cdb68a}@media(hover:hover){.toc>button:hover{background:#e9d8b0!important}}.toc>button:focus-visible{outline:3px solid #8a2f17;outline-offset:-3px}
+.toc>button span:first-child::after{content:"";flex:1;border-bottom:2px dotted #b79f74;transform:translateY(-4px)}
+.toc>button span+span{font-size:14px;color:var(--sub)}
+.toc>button span:first-child{flex:1;display:flex;align-items:flex-end;gap:10px;font-size:19px}.toc img{width:64px;height:48px;object-fit:cover;border-radius:5px;margin:0;border:3px solid #fffaf0;box-shadow:0 1px 4px #0005}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+#check table{border-collapse:collapse;width:100%}#check td{border-bottom:1px solid #cdb68a;padding:9px 4px;vertical-align:top}#check td:first-child{width:8.5em}#check b.ok{color:#256b2c}#check b.ng{color:#a3201a}
+</style>
+</head>
+<body>
+<main>
+<section id="shelf"><div id="wall"><div id="strip"></div>
+<div id="toast" role="status"></div></div>
+<div id="tools"><button type="button" id="homeBtn">中央へ</button><button type="button" id="chkBtn">動作チェック</button></div></section>
+<div id="reader" role="dialog" aria-label="開いた本" hidden>
+<div id="nav"><button type="button" id="toShelf">本棚へ</button><button type="button" id="toToc">目次へ</button></div>
+<div id="spread"><div id="lp" class="leaf L" aria-hidden="false"><div class="in"><h1 id="ltitle"></h1><div id="lslot"></div><div id="lorn" aria-hidden="true"><svg viewBox="0 0 200 200" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></svg></div></div></div>
+<div id="rp" class="leaf R"><div class="in" id="scroll" tabindex="-1"><h1 id="title"></h1>
+<section id="check" hidden></section>
+<section id="toc" class="toc" hidden></section>
+<section id="cases"  hidden>
+<div id="filterBox"><div id="filters"></div>
+<details id="morefilter"><summary></summary><div id="filters2"></div></details></div>
+<h2 id="count"></h2>
+<div class="grid" id="list"></div>
+</section>
+<div id="rmark" aria-hidden="true"><svg viewBox="0 0 200 200" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></svg></div>
+</div></div></div></div>
+</main>
+<dialog id="zoom" aria-label="写真の拡大表示"><div id="track" tabindex="0"></div><div id="bar"><p id="cap" aria-live="polite"></p><div><button type="button" id="prev" aria-label="前の写真">前へ</button><button type="button" id="pick">これがいい</button><button type="button" id="next" aria-label="次の写真">次へ</button><button type="button" id="close">閉じる</button></div></div></dialog>
+<script>
+const G=[
+["用途",["温泉・旅館","事務所","ホテル","飲食店","住宅"]],
+["雰囲気",["豪華","落ち着き","明るく爽やか","普通","自然光"]],
+["手法",["間接照明","シャンデリア・ペンダント","ダウンライト","行燈・足元灯","壁付けライン照明"]],
+["光の色",["電球色（3300K未満）","中間の白（3300〜5300K）"]]];
+const lux={"温泉・旅館":"浴室の全般100lx（住宅の値を参考・要確認）","事務所":"部屋の種類が未設定です。「詳細を編集」で選ぶと目安が出ます","ホテル":"ロビー200lx（共同住宅の値を参考・要確認）","飲食店":"要確認","住宅":"居間の団らん200lx／全般50lx"};
+// 部屋ごとの推奨照度：環境省資料に載っているJIS Z 9110:2011の値
+const ROOMS={"事務室":750,"会議室":500,"受付":300,"食堂":300,"便所・洗面所":200,"階段":150,"廊下":100,"エレベーターホール":100,"玄関ホール":0,"休憩室":0,"その他":0};
+const guess=t=>/踊り?場|階段/.test(t)?"階段":/通路|廊下/.test(t)?"廊下":/エレベーター|EV/.test(t)?"エレベーターホール":/WC|トイレ|便所|洗面/i.test(t)?"便所・洗面所":/執務室|事務室/.test(t)?"事務室":/会議/.test(t)?"会議室":/受付/.test(t)?"受付":/玄関|エントランス/.test(t)?"玄関ホール":/休憩/.test(t)?"休憩室":"";
+function guide(use,room){
+ if(room==="玄関ホール")return "玄関ホール：昼間750lx／夜間100lx（2011年版JISの値・最新版は要確認）";
+ if(room==="エレベーターホール")return "エレベーターホール：100lx（資料の「廊下、エレベーター」の値を参考・要確認）";
+ if(ROOMS[room])return `${room}：${ROOMS[room]}lx（${use==="事務所"?"":"事務所などの値を参考・"}2011年版JISの値・最新版は要確認）`;
+ return room&&use==="事務所"?`${room}：要確認`:lux[use];
+}
+// [用途,雰囲気,手法,光の色,提案]
+const S=[
+[0,0,3,0,"ロビーに大きな行燈照明を吊り、和紙の模様を見せる。周りは少し暗くして主役を目立たせる。"],
+[0,1,3,0,"足元の低い灯りで廊下や湯船の縁を照らす。光源が直接見えないようにする。"],
+[0,2,0,1,"脱衣所の天井を間接照明で照らし、清潔感を出す。鏡の前は明るくする。"],
+[1,0,0,0,"受付の壁とカウンター下に間接照明を入れ、会社の顔になる場所を引き立てる。"],
+[1,1,0,0,"休憩室は机の上より壁を照らし、仕事の場所と気分を切り替える。"],
+[1,2,2,1,"執務室はダウンライトで均一に明るくする。画面への映り込みに注意する。"],
+[2,0,1,0,"ロビー中央にシャンデリア、壁に間接照明を重ね、高さと奥行きを出す。"],
+[2,1,0,0,"客室はベッドの背面や天井の端に間接照明を入れ、まぶしさを抑える。"],
+[2,2,2,1,"朝食会場は自然光に合わせ、ダウンライトで明るくする。"],
+[3,0,1,0,"各テーブルの上にペンダントを下げ、料理を明るく、周りを暗めにする。"],
+[3,1,2,0,"光の広がりが狭いダウンライトで、テーブルだけを照らす。"],
+[3,2,0,1,"昼のカフェは壁と天井を明るくして、広く見せる。"],
+[4,0,0,0,"天井の折り上げ部分やテレビ背面に間接照明を入れる。"],
+[4,1,3,0,"夜はフロアライトと足元灯だけにして、低い位置の光で過ごす。"],
+[4,2,2,1,"ダイニングキッチンは手元を明るくし、白い壁で光を反射させる。"]];
+const CAT=[["パナソニック","https://www2.panasonic.biz/jp/catalog/lighting/products/search/catalog/?at=catalog&ct=zentai"],["大光電機","https://www2.lighting-daiko.co.jp/led_products/catalog/"],["コイズミ照明","https://www.koizumi-lt.co.jp/product/webcatalog/"],["遠藤照明","https://www.endo-lighting.co.jp/catalog/"]];
+const $=id=>document.getElementById(id),sel=["","","",""];
+const el=(t,text,c)=>{const e=document.createElement(t);if(text)e.textContent=text;if(c)e.className=c;return e};
+let photos=[],trash=[],shown=[],db,assets,downloads,editing=null;
+
+[1,0,2,3].forEach(i=>{const [name,opts]=G[i];
+ const r=el("div","","chips");r.dataset.g=i;r.append(el("b",name));
+ ["",...opts].forEach(o=>{const b=el("button",o||"すべて");b.type="button";b.setAttribute("aria-pressed",o==="");
+  b.onclick=()=>{sel[i]=o;[...r.querySelectorAll("button")].forEach(x=>x.setAttribute("aria-pressed",x===b));draw()};r.append(b)});
+ $(i<2?"filters":"filters2").append(r);
+});
+
+function scene(tags){
+ const d=el("div","","scene"),c=tags[3].startsWith("電球")?"#ffb55e":"#fff1dc",t=tags[2];
+ const bg=t==="間接照明"?`linear-gradient(${c} 0,transparent 45%)`
+ :t.startsWith("シャン")?`radial-gradient(circle at 50% 30%,#fff 2%,${c} 8%,transparent 45%)`
+ :t==="ダウンライト"?[18,50,82].map(x=>`radial-gradient(ellipse 14% 75% at ${x}% 0,${c},transparent 100%)`).join()
+ :[25,75].map(x=>`radial-gradient(circle at ${x}% 85%,${c},transparent 35%)`).join();
+ d.style.background=bg+",#2c2420";d.append(el("span","イメージ図（写真ではありません）"));return d;
+}
+
+const PIC={},blob=id=>PIC[id]||"data:,";
+const color=(tags,p)=>p&&!p.kelvin?"推定："+tags[3]:tags[3];
+function card(tags,text,photo){
+ const a=el("article","","card"),body=el("div");
+ if(photo){
+  a.dataset.id=photo.id;const n=1+(photo.more||[]).length;
+  const s=el("button","","shot"),im=el("img");s.type="button";im.src=blob(photo.asset);im.alt=(photo.place||"追加した写真")+"を大きく見る";s.append(im);
+  if(n>1)s.append(el("span","写真"+n+"枚"));
+  s.onclick=()=>openZoom(photo.id);a.append(s);
+ }else a.append(scene(tags));
+ [tags[0],tags[1],tags[2],color(tags,photo)].forEach(t=>body.append(el("span",t,"tag")));
+ body.append(el("p",text));
+ const room=photo?(photo.room||guess(photo.place||"")):guess(text);
+ const d=el("details","","pick");d.append(el("summary","これがいい → 機器選定へ"));
+ d.append(el("p","照明の手法："+tags[2]+"／光の色："+color(tags,photo)));
+ d.append(el("p","明るさの目安　"+guide(tags[0],room)));
+ d.append(el("p","器具を探すカタログ（広さと天井高を確認して選ぶ）"));
+ CAT.forEach(([n,u])=>{const l=el("a",n);l.href=u;d.append(l,el("span"," "))});
+ if(tags[0]==="温泉・旅館")d.append(el("p","注意：浴室は湿気に強い器具かを確認する。"));
+ body.append(d);
+ if(photo){
+  body.append(el("p","明るさ（実測）："+(photo.lx||"未測定")));if(photo.kelvin)body.append(el("p","色温度："+photo.kelvin));if(photo.fixture)body.append(el("p","器具特性："+photo.fixture));if(String(photo.url).startsWith("https://")){const u=el("a","関連サイト"),q=el("p");u.href=photo.url;q.append(u);body.append(q)}
+ }
+ a.append(body);return a;
+}
+function save(id,p){const {id:_,...data}=p;return db.doc("photos/"+id).set(data)}
+
+function drawTrash(){
+ $("trash").replaceChildren(...trash.map(p=>{
+  const a=el("article","","card"),body=el("div"),im=el("img"),row=el("div","","row"),back=el("button","元に戻す"),del=el("button","完全に消す");
+  im.src=blob(p.asset);im.alt=p.place||"削除した写真";im.style="width:100%;height:150px;object-fit:cover;display:block";
+  back.onclick=async()=>{try{const {deleted:_,replaced:__,...q}=p;await save(p.id,q)}catch{back.textContent="戻せませんでした"}};
+  del.onclick=async()=>{
+   if(del.dataset.ok!=="1"){del.dataset.ok="1";del.textContent="もう一度押すと消えます（戻せません）";setTimeout(()=>{del.dataset.ok="";del.textContent="完全に消す"},4000);return}
+   try{await db.doc("photos/"+p.id).delete();for(const x of [p.asset,...(p.more||[])])await assets.delete(x)}catch{del.textContent="消せませんでした"}
+  };
+  row.append(back,del);body.append(el("p",(p.replaced?"差し替え前：":"")+(p.place||"場所の記入なし")),row);a.append(im,body);return a;
+ }));
+ if(!trash.length)$("trash").append(el("p","ごみ箱は空です。"));
+}
+
+// 写真の拡大表示：左右に送れる
+let zi=0;const slides=()=>shown.flatMap(p=>[p.asset,...(p.more||[])].map((id,k,all)=>({p,id,k,n:all.length})));
+let zs=[];
+function zoomInfo(){
+ const s=zs[zi];if(!s)return;
+ $("pick").hidden=!!s.cap;$("prev").disabled=zi===0;$("next").disabled=zi===zs.length-1;if(s.cap){$("cap").textContent=s.cap;return}
+ $("cap").textContent=`${s.p.place||"場所の記入なし"}${s.n>1?`（${s.k+1}/${s.n}）`:""}｜${s.p.tags[1]}・${s.p.tags[2]}　${zi+1}/${zs.length}枚`;
+ $("prev").disabled=zi===0;$("next").disabled=zi===zs.length-1;
+}
+function go(i,smooth){zi=Math.max(0,Math.min(zs.length-1,i));$("track").scrollTo({left:zi*$("track").clientWidth,behavior:smooth&&!matchMedia("(prefers-reduced-motion:reduce)").matches?"smooth":"instant"});zoomInfo()}
+function openZoom(id){
+ zs=slides();
+ $("track").replaceChildren(...zs.map(s=>{const im=el("img");im.src=blob(s.id);im.alt=s.p.place||"追加した写真";return im}));
+ $("zoom").showModal();document.body.style.overflow="hidden";go(zs.findIndex(s=>s.p.id===id));
+}
+let zt;$("track").addEventListener("scroll",()=>{clearTimeout(zt);zt=setTimeout(()=>{if(!$("zoom").open)return;const w=$("track").clientWidth;zi=Math.max(0,Math.min(zs.length-1,Math.round($("track").scrollLeft/w)));zoomInfo()},90)});
+addEventListener("resize",()=>{if($("zoom").open)go(zi)});
+$("zoom").addEventListener("close",()=>{document.body.style.overflow=""});
+$("zoom").addEventListener("keydown",e=>{if(e.key==="ArrowRight"||e.key==="ArrowLeft"){e.preventDefault();go(zi+(e.key==="ArrowRight"?1:-1),true)}});
+$("prev").onclick=()=>go(zi-1,true);$("next").onclick=()=>go(zi+1,true);$("close").onclick=()=>$("zoom").close();
+$("pick").onclick=()=>{const id=zs[zi].p.id;$("zoom").close();const c=[...document.querySelectorAll("#list .card")].find(x=>x.dataset.id===id);if(!c)return;const d=c.querySelector(".pick");d.open=true;d.scrollIntoView({block:"center"})};
+
+function draw(){
+ const ok=t=>sel.every((s,i)=>!s||t[i]===s);
+ shown=photos.filter(p=>ok(p.tags));
+ const mine=shown.map(p=>card(p.tags,[p.place,p.memo].filter(Boolean).join("／")||"メモなし",p));
+ const base=S.map(s=>[[0,1,2,3].map(i=>G[i][1][s[i]]),s[4]]).filter(x=>ok(x[0])).map(x=>card(x[0],"【提案の例】"+x[1]));
+ $("list").replaceChildren(...mine,...base);
+ $("count").textContent=mine.length+base.length?`自分の写真 ${mine.length}件・提案の例 ${base.length}件`:"この条件に合う事例はまだありません";
+ $("morefilter").firstChild.textContent="手法・光の色でも絞り込む"+(sel[2]||sel[3]?"（"+[sel[2],sel[3]].filter(Boolean).join("・")+"）":"");
+}
+
+// 電気設備の本の名前。背表紙の題名は本棚の画像に描いてある
+const BOOKS=["照明","セキュリティ","受変電・幹線・コンセント","防災","情報通信","太陽光・蓄電池","放送・インターホン・映像","避雷・接地","非常用発電","動力","中央監視・制御","テレビ受信","駐車場管制・EV充電"].map(n=>[n]);
+const VIEWS=["shelf","toc","cases","check"];
+let book=0,chapter="";
+function openChapter(mood){
+ chapter=mood;sel.fill("");sel[1]=mood;
+ $("morefilter").open=false;
+ document.querySelectorAll(".chips").forEach(r=>{r.scrollLeft=0;r.hidden=!!mood&&r.dataset.g==="1";[...r.querySelectorAll("button")].forEach((b,k)=>b.setAttribute("aria-pressed",k===0))});
+ draw();page("cases");
+}
+function toc(){
+ const t=$("toc");t.replaceChildren(el("h2","目　次"));
+ const item=(label,note,fn,pic)=>{const b=el("button");b.type="button";b.append(el("span",label),el("span",note));if(pic){const im=el("img");im.src=blob(pic);im.alt="";b.append(im)}b.onclick=fn;t.append(b)};
+ {
+  G[1][1].forEach((m,i)=>{const ps=photos.filter(p=>p.tags[1]===m);item(`第${"一二三四五"[i]}章　${m}`,ps.length?`写真${ps.length}件`:"",()=>openChapter(m),ps[0]?.asset)});
+  item("すべての事例から探す","",()=>openChapter(""));
+ }
+ page("toc");
+}
+$("toShelf").onclick=()=>page("shelf");
+$("toToc").onclick=()=>{if(busy)return;toc()};
+
+draw();
+// ---- 試し版だけの部分：合言葉で写真を開く・動作チェック
+const T0=performance.now(),RES={},IMG={"p1.bin":"p1"};
+const SAMPLE=[{id:"1",asset:"p1",created:1,tags:["事務所","落ち着き","行燈・足元灯","電球色（3300K未満）"],place:"試し用の絵（本棚の緑のランプ）",memo:"実際の写真ではありません"}];
+const mark=(k,ok,t)=>{RES[k]=[ok,t];if(view==="check")drawCheck()};
+// 動きのなめらかさ：コマ数と、一番長く止まった時間
+function watch(k){
+ let n=0,max=0,last=performance.now(),on=true;const t0=last,f=()=>{if(!on)return;const t=performance.now();n++;max=Math.max(max,t-last);last=t;requestAnimationFrame(f)};requestAnimationFrame(f);
+ return()=>{on=false;const s=(performance.now()-t0)/1000;if(n<3)return;const r=Math.round(n/s);mark(k,r>=40&&max<130,`1秒に${r}コマ（一番長い止まり ${(max/1000).toFixed(2)}秒）`)};
+}
+let word="";
+async function unlock(w){
+ const box=new Uint8Array(await(await fetch("p1.bin")).arrayBuffer()),enc=new TextEncoder();
+ const base=await crypto.subtle.importKey("raw",enc.encode(w),"PBKDF2",false,["deriveKey"]);
+ const key=await crypto.subtle.deriveKey({name:"PBKDF2",salt:box.slice(0,16),iterations:200000,hash:"SHA-256"},base,{name:"AES-GCM",length:256},false,["decrypt"]);
+ const raw=await crypto.subtle.decrypt({name:"AES-GCM",iv:box.slice(16,28)},key,box.slice(28));
+ PIC.p1=URL.createObjectURL(new Blob([raw],{type:"image/jpeg"}));word=w;photos=SAMPLE;draw();if(view==="toc"&&!busy)toc();
+}
+async function tryWord(w){
+ try{await unlock(w);mark("word",true,"写真を開けました");return true}
+ catch(e){mark("word",false,w?"開けませんでした（"+(e.name||e)+"）":"合言葉がありません");return false}
+}
+function drawCheck(){
+ const s=$("check"),row=(n,k)=>{const r=el("tr"),v=RES[k],c=el("td"),b=el("b",v?v[0]?"○ ":"× ":"－ ",v?v[0]?"ok":"ng":"");c.append(b,el("span",v?v[1]:"まだ試していません"));r.append(el("td",n),c);return r};
+ const t=el("table"),f=el("label","写真を選んで試す","btn"),i=el("input"),q=el("label","合言葉"),w=el("input"),g=el("button","開く"),d=el("div","","row");
+ t.append(row("画面の表示","draw"),row("本を開く動き","open"),row("本を戻す動き","close"),row("立体の描画","gl"),row("合言葉で写真を開く","word"),row("端末への保存","store"),row("写真を選ぶ","file"));
+ f.style.cssText="display:inline-block;font-size:16px";i.type="file";i.accept="image/*";i.hidden=true;f.append(i);
+ i.onchange=async()=>{const x=i.files[0];if(!x)return;try{const m=await createImageBitmap(x),k=Math.min(1,2000/Math.max(m.width,m.height)),c=el("canvas");c.width=m.width*k;c.height=m.height*k;c.getContext("2d").drawImage(m,0,0,c.width,c.height);const j=await new Promise(r=>c.toBlob(r,"image/jpeg",.88));mark("file",!!j,`読み込めました（${m.width}×${m.height}）`)}catch(e){mark("file",false,"読み込めませんでした（"+(e.name||e)+"）")}};
+ s.replaceChildren(el("p","照明の本を1回開いて戻してから、この画面を写真に撮って送ってください。"),t,el("p","選んだ写真は、どこにも送信・保存されません。"),f);
+ if(!word){w.autocomplete="off";w.autocapitalize="none";g.type="button";g.onclick=()=>tryWord(w.value.trim());q.append(w);s.append(q,g)}
+ s.append(el("p",`${innerWidth}×${innerHeight}（×${devicePixelRatio}）／${(navigator.userAgent.match(/OS [\d_]+|Android [\d.]+|Windows NT|Linux/)||[""])[0].replaceAll("_",".")}／${(navigator.userAgent.match(/(CriOS|GSA|Version|Chrome)\/[\d.]+/)||[""])[0]}`));
+}
+addEventListener("load",()=>{
+ mark("draw",true,((performance.now()-T0)/1000).toFixed(1)+"秒で表示");
+ $("chkBtn").onclick=()=>{page("check");setTitle("動作チェック");drawCheck()};
+ setTimeout(()=>{const g=glInit();mark("gl",!!g,g?"使えます":"使えません（簡単な動きに切り替えます）")},1500);
+ try{const n=+(localStorage.getItem("trial-n")||0)+1;localStorage.setItem("trial-n",n);mark("store",localStorage.getItem("trial-n")===String(n),`使えます（${n}回目）`)}catch{mark("store",false,"使えません")}
+ tryWord(decodeURIComponent((location.hash.match(/k=([^&]+)/)||["",""])[1]));
+});
+addEventListener("error",e=>{RES.err=[false,e.message];const t=$("toast");if(t){t.textContent="エラー："+e.message;t.classList.add("show")}});
+</script>
+<script src="shelf-data.js"></script>
+<script src="shelf.js"></script>
+</body>
+</html>
